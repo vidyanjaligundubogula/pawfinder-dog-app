@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PawFinder</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial;
+}
+
+body{
+    background:linear-gradient(to right,#ff9966,#ff5e62);
+    min-height:100vh;
+    padding:30px;
+    color:white;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:30px;
+    font-size:45px;
+}
+
+.search-box{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin-bottom:40px;
+}
+
+input{
+    width:350px;
+    padding:15px;
+    border:none;
+    border-radius:10px;
+    outline:none;
+    font-size:18px;
+}
+
+button{
+    padding:15px 25px;
+    border:none;
+    border-radius:10px;
+    background:white;
+    color:black;
+    font-size:18px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+#dogs{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:25px;
+}
+
+.card{
+    background:white;
+    color:black;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 5px 20px rgba(0,0,0,0.3);
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:translateY(-8px);
+}
+
+.card img{
+    width:100%;
+    height:300px;
+    object-fit:cover;
+}
+
+.card-content{
+    padding:20px;
+    text-align:center;
+}
+
+.card-content h2{
+    margin-bottom:10px;
+}
+
+</style>
+
+</head>
+<body>
+
+<h1>🐶 PawFinder</h1>
+
+<div class="search-box">
+
+    <input type="text" id="breed" placeholder="Enter Dog Breed">
+
+    <button onclick="searchDog()">Search</button>
+
+</div>
+
+<div id="dogs"></div>
+
+<script>
+
+async function searchDog(){
+
+    let breed = document.getElementById("breed").value.toLowerCase();
+
+    if(breed === ""){
+
+        alert("Please enter breed name");
+        return;
+    }
+
+    let url = `https://dog.ceo/api/breed/${breed}/images/random/6`;
+
+    try{
+
+        let response = await fetch(url);
+
+        let data = await response.json();
+
+        console.log(data);
+
+        if(data.status === "error"){
+
+            document.getElementById("dogs").innerHTML = `
+            
+                <h2 style="color:red;text-align:center;">
+                    Breed Not Found
+                </h2>
+            
+            `;
+
+            return;
+        }
+
+        let dogsHTML = "";
+
+        data.message.forEach(image => {
+
+            dogsHTML += `
+
+                <div class="card">
+
+                    <img src="${image}" alt="Dog Image">
+
+                    <div class="card-content">
+
+                        <h2>
+                            ${breed.toUpperCase()}
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            `;
+        });
+
+        document.getElementById("dogs").innerHTML = dogsHTML;
+
+    }
+
+    catch(error){
+
+        console.log(error);
+
+        document.getElementById("dogs").innerHTML = `
+        
+            <h2 style="color:red;text-align:center;">
+                Error Fetching Data
+            </h2>
+        
+        `;
+    }
+}
+
+</script>
+
+</body>
+</html>
